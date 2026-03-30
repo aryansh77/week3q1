@@ -1,104 +1,99 @@
 import java.util.*;
 
-class Transaction {
-    String id;
-    double fee;
-    String timestamp;
+public class week3q2 {
 
-    Transaction(String id, double fee, String timestamp) {
-        this.id = id;
-        this.fee = fee;
-        this.timestamp = timestamp;
+    static class client {
+        String name;
+        int riskScore;
+        double accountBalance;
+
+        // Constructor (must match class name)
+        client(String name, int riskScore, double accountBalance) {
+            this.name = name;
+            this.riskScore = riskScore;
+            this.accountBalance = accountBalance;
+        }
+
+        public String toString() {
+            return name + ":" + riskScore;
+        }
     }
 
-    public String toString() {
-        return id + ":" + fee + "@" + timestamp;
-    }
-}
-
-public class week3q1 {
-
-    // Bubble Sort (by fee ascending)
-    public static void bubbleSort(ArrayList<Transaction> list) {
-        int n = list.size();
-        boolean swapped;
+    // Bubble Sort (Ascending by riskScore)
+    public static void bubbleSort(client[] arr) {
+        int n = arr.length;
+        int swaps = 0;
 
         for (int i = 0; i < n - 1; i++) {
-            swapped = false;
+            boolean swapped = false;
 
             for (int j = 0; j < n - i - 1; j++) {
-                if (list.get(j).fee > list.get(j + 1).fee) {
-                    // swap
-                    Transaction temp = list.get(j);
-                    list.set(j, list.get(j + 1));
-                    list.set(j + 1, temp);
+                if (arr[j].riskScore > arr[j + 1].riskScore) {
+                    client temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
                     swapped = true;
+                    swaps++;
                 }
             }
 
-            if (!swapped) break; // optimization
+            if (!swapped) break;
         }
+
+        System.out.println("Bubble Sort (Ascending): " + Arrays.toString(arr));
+        System.out.println("Total swaps: " + swaps);
     }
 
-    // Insertion Sort (by fee + timestamp)
-    public static void insertionSort(ArrayList<Transaction> list) {
-        int n = list.size();
-
-        for (int i = 1; i < n; i++) {
-            Transaction key = list.get(i);
+    // Insertion Sort (Descending by riskScore, tie → accountBalance)
+    public static void insertionSort(client[] arr) {
+        for (int i = 1; i < arr.length; i++) {
+            client key = arr[i];
             int j = i - 1;
 
-            // Compare fee, then timestamp
             while (j >= 0 &&
-                    (list.get(j).fee > key.fee ||
-                            (list.get(j).fee == key.fee &&
-                                    list.get(j).timestamp.compareTo(key.timestamp) > 0))) {
+                    (arr[j].riskScore < key.riskScore ||
+                            (arr[j].riskScore == key.riskScore &&
+                                    arr[j].accountBalance < key.accountBalance))) {
 
-                list.set(j + 1, list.get(j));
+                arr[j + 1] = arr[j];
                 j--;
             }
 
-            list.set(j + 1, key);
+            arr[j + 1] = key;
         }
+
+        System.out.println("Insertion Sort (Descending): " + Arrays.toString(arr));
     }
 
-    // High-fee outliers (>50)
-    public static void findOutliers(ArrayList<Transaction> list) {
-        System.out.println("High-fee outliers (>50):");
-        boolean found = false;
+    // Top 10 highest risk clients
+    public static void topClients(client[] arr) {
+        System.out.println("Top High Risk Clients:");
+        int limit = Math.min(10, arr.length);
 
-        for (Transaction t : list) {
-            if (t.fee > 50) {
-                System.out.println(t);
-                found = true;
-            }
-        }
-
-        if (!found) {
-            System.out.println("None");
+        for (int i = 0; i < limit; i++) {
+            System.out.println(arr[i]);
         }
     }
 
     public static void main(String[] args) {
 
-        ArrayList<Transaction> transactions = new ArrayList<>();
-
-        // Sample Data
-        transactions.add(new Transaction("id1", 10.5, "10:00"));
-        transactions.add(new Transaction("id2", 25.0, "09:30"));
-        transactions.add(new Transaction("id3", 5.0, "10:15"));
+        client[] clients = {
+                new client("clientC", 80, 5000),
+                new client("clientA", 20, 2000),
+                new client("clientB", 50, 3000),
+                new client("clientD", 90, 7000),
+                new client("clientE", 75, 1000)
+        };
 
         // Bubble Sort
-        ArrayList<Transaction> bubbleList = new ArrayList<>(transactions);
-        bubbleSort(bubbleList);
-        System.out.println("Bubble Sort (by fee): " + bubbleList);
+        client[] bubbleArr = clients.clone();
+        bubbleSort(bubbleArr);
 
         // Insertion Sort
-        ArrayList<Transaction> insertionList = new ArrayList<>(transactions);
-        insertionSort(insertionList);
-        System.out.println("Insertion Sort (fee + timestamp): " + insertionList);
+        client[] insertionArr = clients.clone();
+        insertionSort(insertionArr);
 
-        // Outliers
-        findOutliers(transactions);
+        // Top 10
+        topClients(insertionArr);
     }
 }
